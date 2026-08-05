@@ -1,8 +1,8 @@
 use std::{io, thread, time::Duration};
 
-use shutted::ShutdownStage;
+use shutted::ShutdownRequest;
 
-static SHUTDOWN: ShutdownStage = ShutdownStage::new();
+static SHUTDOWN: ShutdownRequest = ShutdownRequest::new();
 
 fn main() {
     thread::spawn(|| {

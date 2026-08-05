@@ -1,6 +1,9 @@
 #![cfg_attr(not(feature = "std"), no_std)]
 
-use core::sync::atomic::{AtomicBool, AtomicU32, Ordering};
+use core::{
+    ops::Deref,
+    sync::atomic::{AtomicBool, AtomicU32, Ordering},
+};
 
 #[cfg(feature = "async")]
 mod async_feature;
@@ -20,7 +23,7 @@ impl ShutdownStage {
     pub const fn new() -> Self {
         Self {
             complete: AtomicBool::new(false),
-            counter: AtomicU32::new(0),
+            counter: AtomicU32::new(1),
             #[cfg(feature = "async")]
             wakers: async_feature::ShutdownStageWakers::new(),
             next: None,
@@ -35,20 +38,16 @@ impl ShutdownStage {
         stage
     }
 
+    pub const fn request(&'static self) -> ShutdownRequest {
+        ShutdownRequest::from(self.chain())
+    }
+
     pub fn is_complete(&self) -> bool {
         self.complete.load(Ordering::Relaxed)
     }
 
     pub fn get_guard(&'static self) -> ShutdownGuard {
         ShutdownGuard::new(self)
-    }
-
-    pub fn trigger(&self) {
-        let counter = self.counter.load(Ordering::Relaxed);
-
-        if counter == 0 {
-            self.shutdown();
-        }
     }
 
     fn acquire_counter(&self) {
@@ -74,7 +73,7 @@ impl ShutdownStage {
         self.wakers.wake();
 
         if let Some(stage) = self.next {
-            stage.trigger();
+            stage.release_counter();
         }
     }
 }
@@ -82,6 +81,49 @@ impl ShutdownStage {
 impl Default for ShutdownStage {
     fn default() -> Self {
         Self::new()
+    }
+}
+
+pub struct ShutdownRequest {
+    stage: ShutdownStage,
+
+    triggered: AtomicBool,
+}
+
+impl ShutdownRequest {
+    const fn from(stage: ShutdownStage) -> Self {
+        Self {
+            stage,
+            triggered: AtomicBool::new(false),
+        }
+    }
+
+    pub const fn new() -> Self {
+        Self::from(ShutdownStage::new())
+    }
+
+    pub fn trigger(&self) {
+        let already = self.triggered.swap(true, Ordering::Relaxed);
+
+        if already {
+            return;
+        }
+
+        self.release_counter();
+    }
+}
+
+impl Default for ShutdownRequest {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
+impl Deref for ShutdownRequest {
+    type Target = ShutdownStage;
+
+    fn deref(&self) -> &Self::Target {
+        &self.stage
     }
 }
 
