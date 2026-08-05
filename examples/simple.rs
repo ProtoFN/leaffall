@@ -4,7 +4,7 @@ fn main() {
     thread::spawn(|| {
         io::stdin().lines().next();
 
-        shutted::shutdown();
+        shutted::request_shutdown();
     });
 
     while !shutted::is_shutdown_requested() {
