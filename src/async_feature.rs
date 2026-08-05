@@ -11,7 +11,7 @@ impl ShutdownStage {
         ShutdownFuture { stage: self }
     }
 
-    pub fn spawn_guard<F: Future>(&'static self, future: F) -> impl Future<Output = ()> {
+    pub fn guard_future<F: Future>(&'static self, future: F) -> impl Future<Output = ()> {
         let guard = self.get_guard();
 
         async {
