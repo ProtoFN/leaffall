@@ -1,109 +1,74 @@
-use core::{marker::PhantomData, sync::atomic::AtomicBool};
 use std::{
     pin::Pin,
-    sync::{Mutex, atomic::Ordering},
+    sync::Mutex,
     task::{Context, Poll, Waker},
 };
 
-use crate::{SHUTDOWN_COMPLETE, SHUTDOWN_REQUESTED, ShutdownGuard};
+use crate::ShutdownStage;
 
-static SHUTDOWN_REQUESTED_STAGE: ShutdownStage = ShutdownStage::new();
+impl ShutdownStage {
+    pub fn wait_complete(&'static self) -> impl Future<Output = ()> {
+        ShutdownFuture { stage: self }
+    }
 
-static SHUTDOWN_COMPLETE_STAGE: ShutdownStage = ShutdownStage::new();
+    pub fn on_complete<F: Future>(
+        &'static self,
+        stage: &'static ShutdownStage,
+        future: F,
+    ) -> impl Future<Output = ()> {
+        let guard = stage.get_guard();
 
-struct ShutdownStage {
+        async {
+            self.wait_complete().await;
+
+            future.await;
+
+            drop(guard);
+        }
+    }
+
+    pub fn spawn_guard<F: Future>(&'static self, future: F) -> impl Future<Output = ()> {
+        let guard = self.get_guard();
+
+        async {
+            future.await;
+
+            drop(guard);
+        }
+    }
+}
+
+pub struct ShutdownStageWakers {
     wakers: Mutex<Option<Vec<Waker>>>,
 }
 
-impl ShutdownStage {
-    const fn new() -> Self {
+impl ShutdownStageWakers {
+    pub const fn new() -> Self {
         Self {
             wakers: Mutex::new(Some(vec![])),
         }
     }
 
-    fn wake(&self) {
+    pub fn wake(&self) {
         if let Some(wakers) = self.wakers.lock().unwrap().take() {
             wakers.into_iter().for_each(Waker::wake);
         }
     }
 }
 
-trait ShutdownStageGetter {
-    fn get_atomic() -> &'static AtomicBool;
-
-    fn get_stage() -> &'static ShutdownStage;
+pub struct ShutdownFuture {
+    stage: &'static ShutdownStage,
 }
 
-struct RequestStage;
-
-impl ShutdownStageGetter for RequestStage {
-    fn get_atomic() -> &'static AtomicBool {
-        &SHUTDOWN_REQUESTED
-    }
-
-    fn get_stage() -> &'static ShutdownStage {
-        &SHUTDOWN_REQUESTED_STAGE
-    }
-}
-
-struct CompleteStage;
-
-impl ShutdownStageGetter for CompleteStage {
-    fn get_atomic() -> &'static AtomicBool {
-        &SHUTDOWN_COMPLETE
-    }
-
-    fn get_stage() -> &'static ShutdownStage {
-        &SHUTDOWN_COMPLETE_STAGE
-    }
-}
-
-pub fn shutdown_request() {
-    SHUTDOWN_REQUESTED_STAGE.wake();
-}
-
-pub fn shutdown_complete() {
-    SHUTDOWN_COMPLETE_STAGE.wake();
-}
-
-pub fn wait_for_shutdown_request() -> impl Future<Output = ()> {
-    ShutdownFuture {
-        stage: PhantomData::<RequestStage>,
-    }
-}
-
-pub fn wait_for_shutdown_complete() -> impl Future<Output = ()> {
-    ShutdownFuture {
-        stage: PhantomData::<CompleteStage>,
-    }
-}
-
-pub fn shutdown_after<F: Future>(future: F) -> impl Future<Output = ()> {
-    let shutdown = ShutdownGuard::new();
-
-    async {
-        wait_for_shutdown_request().await;
-
-        future.await;
-
-        drop(shutdown);
-    }
-}
-
-pub struct ShutdownFuture<ShutdownStageGetter> {
-    stage: PhantomData<ShutdownStageGetter>,
-}
-
-impl<T: ShutdownStageGetter> Future for ShutdownFuture<T> {
+impl Future for ShutdownFuture {
     type Output = ();
 
     fn poll(self: Pin<&mut Self>, cx: &mut Context<'_>) -> Poll<Self::Output> {
-        if T::get_atomic().load(Ordering::Relaxed) {
+        if self.stage.is_complete() {
             return Poll::Ready(());
         }
 
-        match T::get_stage().wakers.lock().unwrap().as_mut() {
+        match self.stage.wakers.wakers.lock().unwrap().as_mut() {
             None => Poll::Ready(()),
             Some(wakers) => {
                 wakers.push(cx.waker().clone());

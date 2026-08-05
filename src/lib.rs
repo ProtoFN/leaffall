@@ -5,69 +5,106 @@ use core::sync::atomic::{AtomicBool, AtomicU32, Ordering};
 #[cfg(feature = "async")]
 mod async_feature;
 
-#[cfg(feature = "async")]
-pub use async_feature::shutdown_after;
-#[cfg(feature = "async")]
-pub use async_feature::wait_for_shutdown_complete;
-#[cfg(feature = "async")]
-pub use async_feature::wait_for_shutdown_request;
+pub struct ShutdownStage {
+    complete: AtomicBool,
 
-static SHUTDOWN_REQUESTED: AtomicBool = AtomicBool::new(false);
+    counter: AtomicU32,
 
-static SHUTDOWN_COMPLETE: AtomicBool = AtomicBool::new(false);
+    #[cfg(feature = "async")]
+    wakers: async_feature::ShutdownStageWakers,
 
-static COUNTER: AtomicU32 = AtomicU32::new(1);
+    next: Option<&'static ShutdownStage>,
+}
 
-fn release_counter() {
-    let counter = COUNTER.fetch_sub(1, Ordering::Relaxed);
+impl ShutdownStage {
+    pub const fn new() -> Self {
+        Self {
+            complete: AtomicBool::new(false),
+            counter: AtomicU32::new(0),
+            #[cfg(feature = "async")]
+            wakers: async_feature::ShutdownStageWakers::new(),
+            next: None,
+        }
+    }
 
-    if counter == 1 {
-        complete_shutdown();
+    pub const fn chain(&'static self) -> Self {
+        let mut stage = Self::new();
+
+        stage.next = Some(self);
+
+        stage
+    }
+
+    pub fn is_complete(&self) -> bool {
+        self.complete.load(Ordering::Relaxed)
+    }
+
+    pub fn get_guard(&'static self) -> ShutdownGuard {
+        ShutdownGuard::new(self)
+    }
+
+    pub fn trigger(&self) {
+        let counter = self.counter.load(Ordering::Relaxed);
+
+        if counter == 0 {
+            self.shutdown();
+        }
+    }
+
+    fn acquire_counter(&self) {
+        self.counter.fetch_add(1, Ordering::Relaxed);
+    }
+
+    fn release_counter(&self) {
+        let counter = self.counter.fetch_sub(1, Ordering::Relaxed);
+
+        if counter == 1 {
+            self.shutdown();
+        }
+    }
+
+    fn shutdown(&self) {
+        let already = self.complete.swap(true, Ordering::Relaxed);
+
+        if already {
+            return;
+        }
+
+        #[cfg(feature = "async")]
+        self.wakers.wake();
+
+        if let Some(stage) = self.next {
+            stage.trigger();
+        }
     }
 }
 
-pub fn request_shutdown() {
-    let already = SHUTDOWN_REQUESTED.swap(true, Ordering::Relaxed);
-
-    if already {
-        return;
+impl Default for ShutdownStage {
+    fn default() -> Self {
+        Self::new()
     }
-
-    #[cfg(feature = "async")]
-    async_feature::shutdown_request();
-
-    release_counter();
 }
 
-fn complete_shutdown() {
-    SHUTDOWN_COMPLETE.store(true, Ordering::Relaxed);
-
-    #[cfg(feature = "async")]
-    async_feature::shutdown_complete();
+pub struct ShutdownGuard {
+    stage: &'static ShutdownStage,
 }
-
-pub fn is_shutdown_requested() -> bool {
-    SHUTDOWN_REQUESTED.load(Ordering::Relaxed)
-}
-
-pub struct ShutdownGuard(());
 
 impl ShutdownGuard {
-    pub fn new() -> Self {
-        COUNTER.fetch_add(1, Ordering::Relaxed);
+    pub fn new(stage: &'static ShutdownStage) -> Self {
+        stage.acquire_counter();
 
-        Self(())
+        Self { stage }
     }
 }
 
 impl Clone for ShutdownGuard {
     fn clone(&self) -> Self {
-        Self::new()
+        Self::new(self.stage)
     }
 }
 
 impl Drop for ShutdownGuard {
     fn drop(&mut self) {
-        release_counter();
+        self.stage.release_counter();
     }
 }
