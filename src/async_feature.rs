@@ -11,22 +11,6 @@ impl ShutdownStage {
         ShutdownFuture { stage: self }
     }
 
-    pub fn on_complete<F: Future>(
-        &'static self,
-        stage: &'static ShutdownStage,
-        future: F,
-    ) -> impl Future<Output = ()> {
-        let guard = stage.get_guard();
-
-        async {
-            self.wait_complete().await;
-
-            future.await;
-
-            drop(guard);
-        }
-    }
-
     pub fn spawn_guard<F: Future>(&'static self, future: F) -> impl Future<Output = ()> {
         let guard = self.get_guard();
 
