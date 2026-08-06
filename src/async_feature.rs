@@ -16,16 +16,6 @@ impl ShutdownStage {
 
         listener.await;
     }
-
-    pub fn guard_future<F: Future>(&'static self, future: F) -> impl Future<Output = ()> {
-        let guard = self.get_guard();
-
-        async {
-            future.await;
-
-            drop(guard);
-        }
-    }
 }
 
 pub struct ShutdownStageEvent {
