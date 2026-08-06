@@ -2,6 +2,11 @@
 name = "leaffall"
 version = "0.1.0"
 edition = "2024"
+description = "Lightweight library for staged graceful shutdown."
+repository = "https://github.com/ProtoFN/leaffall"
+license = "MIT"
+keywords = ["shutdown"]
+categories = ["no-std"]
 
 [features]
 async = ["std"]
