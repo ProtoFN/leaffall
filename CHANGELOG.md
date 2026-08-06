@@ -18,5 +18,6 @@ Changelogs are useless.
 
 - leaffall
 
+[0.1.1]: https://github.com/ProtoFN/leaffall/tree/v0.1.1
 [0.1.0]: https://github.com/ProtoFN/leaffall/tree/v0.1.0
 [@ProtoFN]: https://github.com/ProtoFN
