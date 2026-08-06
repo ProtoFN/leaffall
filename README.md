@@ -49,3 +49,15 @@ let guarded_future = SHUTDOWN.guard_future(future);
 
 tokio::spawn(guarded_future); // Don't forget to spawn.
 ```
+
+Chain:
+
+Note that stages chained in reverse order.
+
+```rust
+static SHUTDOWN_REQUEST: ShutdownRequest = SHUTDOWN_SERVER.request(); // First stage. Trigger this.
+
+static SHUTDOWN_SERVER: ShutdownStage = SHUTDOWN_DATABASE.chain(); // After SHUTDOWN_REQUEST, but before SHUTDOWN_DATABASE.
+
+static SHUTDOWN_DATABASE: ShutdownStage = ShutdownStage::new(); // Last stage;
+```
