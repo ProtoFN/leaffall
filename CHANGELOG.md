@@ -6,10 +6,17 @@ Changelogs are useless.
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-08-06
+
+### Added
+
+- Link to crate in README.md.
+
 ## [0.1.0] - 2026-08-06
 
 ### Added
 
 - leaffall
 
+[0.1.0]: https://github.com/ProtoFN/leaffall/tree/v0.1.0
 [@ProtoFN]: https://github.com/ProtoFN
