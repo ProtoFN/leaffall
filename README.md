@@ -2,6 +2,8 @@
 
 Lightweight library for staged graceful shutdown.
 
+[crates.io](https://crates.io/) | [Changelog](https://github.com/ProtoFN/leaffall/blob/master/CHANGELOG.md) | [License](https://github.com/ProtoFN/leaffall/blob/master/LICENSE.txt)
+
 ### How to use
 
 Add dependency:
