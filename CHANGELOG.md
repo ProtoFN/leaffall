@@ -6,6 +6,10 @@ Changelogs are useless.
 
 ## [Unreleased]
 
+### Fixed
+
+- Scope language in README.md
+
 ## [0.1.1] - 2026-08-06
 
 ### Added

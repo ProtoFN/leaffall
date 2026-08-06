@@ -8,7 +8,7 @@ Lightweight library for staged graceful shutdown.
 
 Add dependency:
 
-```sh
+```toml
 leaffall = { version = "<VERSION>", features = ["async"] }
 ```
 
