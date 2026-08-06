@@ -7,16 +7,16 @@ use core::{
 
 pub mod guard;
 
-#[cfg(feature = "async")]
-mod async_feature;
+#[cfg(feature = "event")]
+mod event;
 
 pub struct ShutdownStage {
     complete: AtomicBool,
 
     counter: AtomicU32,
 
-    #[cfg(feature = "async")]
-    event: async_feature::ShutdownStageEvent,
+    #[cfg(feature = "event")]
+    event: event::ShutdownStageEvent,
 
     next: Option<&'static ShutdownStage>,
 }
@@ -26,8 +26,8 @@ impl ShutdownStage {
         Self {
             complete: AtomicBool::new(false),
             counter: AtomicU32::new(1),
-            #[cfg(feature = "async")]
-            event: async_feature::ShutdownStageEvent::new(),
+            #[cfg(feature = "event")]
+            event: event::ShutdownStageEvent::new(),
             next: None,
         }
     }
@@ -67,7 +67,7 @@ impl ShutdownStage {
             return;
         }
 
-        #[cfg(feature = "async")]
+        #[cfg(feature = "event")]
         self.event.notify();
 
         if let Some(stage) = self.next {

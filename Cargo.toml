@@ -10,7 +10,7 @@ categories = ["no-std"]
 
 [features]
 default = ["std"]
-async = ["dep:event-listener"]
+event = ["dep:event-listener"]
 std = ["event-listener?/std"]
 critical-section = ["event-listener?/critical-section"]
 
