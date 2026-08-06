@@ -1,0 +1,15 @@
+# Changelog
+
+I just wanted small utility crate, but to comfortly use it in projects, it should be on [crates.io](https://crates.io/).
+
+Changelogs are useless.
+
+## [Unreleased]
+
+## [0.1.0] - 2026-08-06
+
+### Added
+
+- leaffall
+
+[@ProtoFN]: https://github.com/ProtoFN
