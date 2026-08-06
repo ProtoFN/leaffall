@@ -5,6 +5,8 @@ use core::{
     sync::atomic::{AtomicBool, AtomicU32, Ordering},
 };
 
+pub mod guard;
+
 #[cfg(feature = "async")]
 mod async_feature;
 
@@ -44,10 +46,6 @@ impl ShutdownStage {
 
     pub fn is_complete(&self) -> bool {
         self.complete.load(Ordering::Relaxed)
-    }
-
-    pub fn get_guard(&'static self) -> ShutdownGuard {
-        ShutdownGuard::new(self)
     }
 
     fn acquire_counter(&self) {
@@ -124,29 +122,5 @@ impl Deref for ShutdownRequest {
 
     fn deref(&self) -> &Self::Target {
         &self.stage
-    }
-}
-
-pub struct ShutdownGuard {
-    stage: &'static ShutdownStage,
-}
-
-impl ShutdownGuard {
-    pub fn new(stage: &'static ShutdownStage) -> Self {
-        stage.acquire_counter();
-
-        Self { stage }
-    }
-}
-
-impl Clone for ShutdownGuard {
-    fn clone(&self) -> Self {
-        Self::new(self.stage)
-    }
-}
-
-impl Drop for ShutdownGuard {
-    fn drop(&mut self) {
-        self.stage.release_counter();
     }
 }

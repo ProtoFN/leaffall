@@ -12,7 +12,7 @@ impl ShutdownStage {
     }
 
     pub fn guard_future<F: Future>(&'static self, future: F) -> impl Future<Output = ()> {
-        let guard = self.get_guard();
+        let guard = self.get_drop_guard();
 
         async {
             future.await;
@@ -40,7 +40,7 @@ impl ShutdownStageWakers {
     }
 }
 
-pub struct ShutdownFuture {
+struct ShutdownFuture {
     stage: &'static ShutdownStage,
 }
 
