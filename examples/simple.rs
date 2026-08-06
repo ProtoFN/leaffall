@@ -1,6 +1,6 @@
 use std::{io, thread, time::Duration};
 
-use shutted::ShutdownRequest;
+use leaffall::ShutdownRequest;
 
 static SHUTDOWN: ShutdownRequest = ShutdownRequest::new();
 
