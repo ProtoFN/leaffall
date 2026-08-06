@@ -9,8 +9,9 @@ Changelogs are useless.
 ### Changed
 
 - Rewrite to use event-listener.
-- Now `async` feature works in no_std.
+- Now `async` feature works in `no_std`.
 - Move `guard_future()` to work without `async` feature.
+- This crate is always `no_std` now.
 
 ### Fixed
 
