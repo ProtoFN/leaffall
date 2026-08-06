@@ -4,7 +4,7 @@ Lightweight library for staged graceful shutdown.
 
 ### How to use
 
-Add:
+Add dependency:
 
 ```sh
 leaffall = { version = "<VERSION>", features = ["async"] }
@@ -16,7 +16,7 @@ Declare `ShutdownRequest` static field:
 static SHUTDOWN: ShutdownRequest = ShutdownRequest::new();
 ```
 
-Check:
+Check stage for completion:
 
 ```rust
 let complete = SHUTDOWN.is_complete();
@@ -24,13 +24,13 @@ let complete = SHUTDOWN.is_complete();
 SHUTDOWN.wait_complete().await;
 ```
 
-Trigger:
+Trigger first stage:
 
 ```rust
 SHUTDOWN.trigger();
 ```
 
-Guard:
+Guard stage from completion:
 
 ```rust
 let guard = SHUTDOWN.get_guard();
@@ -50,14 +50,17 @@ let guarded_future = SHUTDOWN.guard_future(future);
 tokio::spawn(guarded_future); // Don't forget to spawn.
 ```
 
-Chain:
+Chain stages:
 
 Note that stages chained in reverse order.
 
 ```rust
-static SHUTDOWN_REQUEST: ShutdownRequest = SHUTDOWN_SERVER.request(); // First stage. Trigger this.
+// First stage. Trigger this.
+static SHUTDOWN_REQUEST: ShutdownRequest = SHUTDOWN_SERVER.request();
 
-static SHUTDOWN_SERVER: ShutdownStage = SHUTDOWN_DATABASE.chain(); // After SHUTDOWN_REQUEST, but before SHUTDOWN_DATABASE.
+// After SHUTDOWN_REQUEST, but before SHUTDOWN_DATABASE.
+static SHUTDOWN_SERVER: ShutdownStage = SHUTDOWN_DATABASE.chain();
 
-static SHUTDOWN_DATABASE: ShutdownStage = ShutdownStage::new(); // Last stage;
+// Last stage.
+static SHUTDOWN_DATABASE: ShutdownStage = ShutdownStage::new();
 ```
