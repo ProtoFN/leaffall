@@ -9,7 +9,7 @@ Lightweight library for staged graceful shutdown.
 Add dependency:
 
 ```toml
-leaffall = { version = "<VERSION>", features = ["async"] }
+leaffall = { version = "<VERSION>", features = ["event"] }
 ```
 
 Declare `ShutdownRequest` static field:
