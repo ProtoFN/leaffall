@@ -3,7 +3,7 @@ use event_listener::Event;
 use crate::ShutdownStage;
 
 impl ShutdownStage {
-    pub async fn wait_complete(&'static self) {
+    pub async fn wait_complete(&self) {
         if self.is_complete() {
             return;
         }

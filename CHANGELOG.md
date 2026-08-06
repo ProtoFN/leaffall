@@ -13,6 +13,7 @@ Changelogs are useless.
 - Now `event` feature works in `no_std`.
 - Move `guard_future()` to work without `event` feature.
 - This crate is always `no_std` now.
+- `wait_complete()` no longer requires static lifetime.
 
 ### Fixed
 
