@@ -9,5 +9,10 @@ keywords = ["shutdown"]
 categories = ["no-std"]
 
 [features]
-async = ["std"]
-std = []
+default = ["std"]
+async = ["dep:event-listener"]
+std = ["event-listener?/std"]
+critical-section = ["event-listener?/critical-section"]
+
+[dependencies]
+event-listener = { version = "5.4.2", default-features = false, optional = true }

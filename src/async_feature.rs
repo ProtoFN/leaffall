@@ -1,14 +1,20 @@
-use std::{
-    pin::Pin,
-    sync::Mutex,
-    task::{Context, Poll, Waker},
-};
+use event_listener::Event;
 
 use crate::ShutdownStage;
 
 impl ShutdownStage {
-    pub fn wait_complete(&'static self) -> impl Future<Output = ()> {
-        ShutdownFuture { stage: self }
+    pub async fn wait_complete(&'static self) {
+        if self.is_complete() {
+            return;
+        }
+
+        let listener = self.event.event.listen();
+
+        if self.is_complete() {
+            return;
+        }
+
+        listener.await;
     }
 
     pub fn guard_future<F: Future>(&'static self, future: F) -> impl Future<Output = ()> {
@@ -22,43 +28,18 @@ impl ShutdownStage {
     }
 }
 
-pub struct ShutdownStageWakers {
-    wakers: Mutex<Option<Vec<Waker>>>,
+pub struct ShutdownStageEvent {
+    event: Event,
 }
 
-impl ShutdownStageWakers {
+impl ShutdownStageEvent {
     pub const fn new() -> Self {
         Self {
-            wakers: Mutex::new(Some(vec![])),
+            event: Event::new(),
         }
     }
 
-    pub fn wake(&self) {
-        if let Some(wakers) = self.wakers.lock().unwrap().take() {
-            wakers.into_iter().for_each(Waker::wake);
-        }
-    }
-}
-
-struct ShutdownFuture {
-    stage: &'static ShutdownStage,
-}
-
-impl Future for ShutdownFuture {
-    type Output = ();
-
-    fn poll(self: Pin<&mut Self>, cx: &mut Context<'_>) -> Poll<Self::Output> {
-        if self.stage.is_complete() {
-            return Poll::Ready(());
-        }
-
-        match self.stage.wakers.wakers.lock().unwrap().as_mut() {
-            None => Poll::Ready(()),
-            Some(wakers) => {
-                wakers.push(cx.waker().clone());
-
-                Poll::Pending
-            }
-        }
+    pub fn notify(&self) {
+        self.event.notify_relaxed(usize::MAX);
     }
 }

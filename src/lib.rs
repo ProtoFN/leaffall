@@ -1,4 +1,4 @@
-#![cfg_attr(not(feature = "std"), no_std)]
+#![no_std]
 
 use core::{
     ops::Deref,
@@ -16,7 +16,7 @@ pub struct ShutdownStage {
     counter: AtomicU32,
 
     #[cfg(feature = "async")]
-    wakers: async_feature::ShutdownStageWakers,
+    event: async_feature::ShutdownStageEvent,
 
     next: Option<&'static ShutdownStage>,
 }
@@ -27,7 +27,7 @@ impl ShutdownStage {
             complete: AtomicBool::new(false),
             counter: AtomicU32::new(1),
             #[cfg(feature = "async")]
-            wakers: async_feature::ShutdownStageWakers::new(),
+            event: async_feature::ShutdownStageEvent::new(),
             next: None,
         }
     }
@@ -68,7 +68,7 @@ impl ShutdownStage {
         }
 
         #[cfg(feature = "async")]
-        self.wakers.wake();
+        self.event.notify();
 
         if let Some(stage) = self.next {
             stage.release_counter();
