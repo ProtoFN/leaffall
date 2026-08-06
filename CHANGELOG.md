@@ -6,6 +6,11 @@ Changelogs are useless.
 
 ## [Unreleased]
 
+### Changed
+
+- Rewrite to use event-listener.
+- Now `async` feature works in no_std.
+
 ### Fixed
 
 - Scope language in README.md
