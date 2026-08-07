@@ -23,6 +23,15 @@ pub struct ShutdownStage {
 }
 
 impl ShutdownStage {
+    /// Creates new `ShutdownStage`.
+    ///
+    /// Intended to use as last stage.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// static SHUTDOWN_END: ShutdownStage = ShutdownStage::new();
+    /// ```
     pub const fn new() -> Self {
         Self {
             complete: AtomicBool::new(false),
@@ -33,6 +42,19 @@ impl ShutdownStage {
         }
     }
 
+    /// Creates new `ShutdownStage` that will trigger `self` stage on complete.
+    ///
+    /// Intended to create previous stage.
+    ///
+    /// Note that stages must be chained in reverse order.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// static SHUTDOWN_MIDDLE: ShutdownStage = SHUTDOWN_END.chain();
+    ///
+    /// static SHUTDOWN_END: ShutdownStage = ShutdownStage::new();
+    /// ```
     pub const fn chain(&'static self) -> Self {
         let mut stage = Self::new();
 
@@ -41,10 +63,22 @@ impl ShutdownStage {
         stage
     }
 
+    /// Creates new `ShutdownRequest` that will trigger `self` stage on complete.
+    ///
+    /// Intended to create first stage.
+    ///
+    /// Note that stages must be chained in reverse order.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// static SHUTDOWN: ShutdownRequest = SHUTDOWN_END.request();
+    /// ```
     pub const fn request(&'static self) -> ShutdownRequest {
         ShutdownRequest::from(self.chain())
     }
 
+    /// Checks for stage completion.
     pub fn is_complete(&self) -> bool {
         self.complete.load(Ordering::Relaxed)
     }
@@ -101,6 +135,8 @@ impl ShutdownRequest {
     }
 
     /// Creates new `ShutdownRequest`.
+    ///
+    /// Intended to use as single stage.
     ///
     /// # Examples
     ///

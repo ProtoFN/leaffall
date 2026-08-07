@@ -1,3 +1,15 @@
+//! Contains implementation of `get_guard()` for `ShutdownStage`.
+//!
+//! # Examples
+//!
+//! ```
+//! let guard = SHUTDOWN.get_guard();
+//!
+//! SHUTDOWN.trigger(); // Defer trigger until all guards dropped.
+//!
+//! drop(guard); // SHUTDOWN will be triggered here.
+//! ```
+
 use crate::ShutdownStage;
 
 impl ShutdownStage {
