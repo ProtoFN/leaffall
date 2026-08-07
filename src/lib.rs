@@ -10,6 +10,7 @@ pub mod guard;
 #[cfg(feature = "event")]
 mod event;
 
+/// Stage of shutdown.
 pub struct ShutdownStage {
     complete: AtomicBool,
 
@@ -82,6 +83,9 @@ impl Default for ShutdownStage {
     }
 }
 
+/// `ShutdownStage` that can be triggered.
+///
+/// Intended to use as first stage.
 pub struct ShutdownRequest {
     stage: ShutdownStage,
 
@@ -96,10 +100,21 @@ impl ShutdownRequest {
         }
     }
 
+    /// Creates new `ShutdownRequest`.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// static SHUTDOWN: ShutdownRequest = ShutdownRequest::new();
+    /// ```
     pub const fn new() -> Self {
         Self::from(ShutdownStage::new())
     }
 
+    /// Will trigger this stage.
+    ///
+    /// If no guards are exist it will trigger this stage immediatly.
+    /// If guards exist stage will be triggered on drop of last guard.
     pub fn trigger(&self) {
         let already = self.triggered.swap(true, Ordering::Relaxed);
 

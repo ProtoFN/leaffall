@@ -1,12 +1,12 @@
 use crate::ShutdownStage;
 
 impl ShutdownStage {
-    /// Get shutdown guard from this ShutdownStage.
+    /// Get shutdown guard from this `ShutdownStage`.
     ///
-    /// Creates new ShutdownGuard struct and returns it.
+    /// Creates new `ShutdownGuard` struct and returns it.
     /// Stage can not be complete until all active guards are dropped.
     ///
-    /// If you call this method after ShutdownStage completes
+    /// If you call this method after `ShutdownStage` completes
     /// guard will be inactive and will not change state of stage.
     ///
     /// # Examples
@@ -24,7 +24,7 @@ impl ShutdownStage {
 
     /// Wrap future in guard.
     ///
-    /// Creates new ShutdownGuard that will be dropped on future completes.
+    /// Creates new `ShutdownGuard` that will be dropped on future completes.
     /// Note that it will not spawn future. You need to use your runtime for it.
     ///
     /// # Examples
@@ -47,7 +47,7 @@ impl ShutdownStage {
     }
 }
 
-/// Guard struct for ShutdownStage.
+/// Guard struct for `ShutdownStage`.
 ///
 /// To obtain it use `ShutdownStage::get_guard()`.
 ///
