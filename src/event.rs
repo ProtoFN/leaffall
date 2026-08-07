@@ -3,6 +3,15 @@ use event_listener::Event;
 use crate::ShutdownStage;
 
 impl ShutdownStage {
+    /// Wait for stage completion (until `is_complete()` becomes `true`).
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// SHUTDOWN.wait_complete().await;
+    ///
+    /// assert_eq!(SHUTDOWN.is_complete(), true);
+    /// ```
     pub async fn wait_complete(&self) {
         if self.is_complete() {
             return;

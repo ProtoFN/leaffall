@@ -6,6 +6,10 @@ Changelogs are useless.
 
 ## [Unreleased]
 
+### Added
+
+- Documentation
+
 ## [0.2.0]
 
 ### Changed
