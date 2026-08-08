@@ -6,6 +6,8 @@ Changelogs are useless.
 
 ## [Unreleased]
 
+## [0.3.0]
+
 ### Added
 
 - Documentation
@@ -41,6 +43,7 @@ Changelogs are useless.
 
 - leaffall
 
+[0.3.0]: https://github.com/ProtoFN/leaffall/tree/v0.3.0
 [0.2.0]: https://github.com/ProtoFN/leaffall/tree/v0.2.0
 [0.1.1]: https://github.com/ProtoFN/leaffall/tree/v0.1.1
 [0.1.0]: https://github.com/ProtoFN/leaffall/tree/v0.1.0
