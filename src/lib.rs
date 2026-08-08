@@ -73,7 +73,7 @@ pub struct ShutdownStage {
 impl ShutdownStage {
     /// Creates new `ShutdownStage`.
     ///
-    /// Intended to use as last stage.
+    /// Intended to create last stage.
     ///
     /// # Examples
     ///
@@ -184,7 +184,7 @@ impl ShutdownRequest {
 
     /// Creates new `ShutdownRequest`.
     ///
-    /// Intended to use as single stage.
+    /// Intended to create single stage.
     ///
     /// # Examples
     ///
