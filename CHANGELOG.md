@@ -10,6 +10,10 @@ Changelogs are useless.
 
 - Documentation
 
+### Changed
+
+- Reexport `guard::ShutdownGuard`.
+
 ## [0.2.0]
 
 ### Changed

@@ -51,10 +51,12 @@ use core::{
     sync::atomic::{AtomicBool, AtomicU32, Ordering},
 };
 
-pub mod guard;
+mod guard;
 
 #[cfg(feature = "event")]
 mod event;
+
+pub use guard::ShutdownGuard;
 
 /// Stage of shutdown.
 pub struct ShutdownStage {
