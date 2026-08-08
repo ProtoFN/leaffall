@@ -1,3 +1,49 @@
+//! Lightweight library for staged graceful shutdown.
+//!
+//! Declare `ShutdownRequest` static field:
+//!
+//! ```
+//! static SHUTDOWN: ShutdownRequest = ShutdownRequest::new();
+//! ```
+//!
+//! You can `trigger()` it to invoke shutdown.
+//!
+//! To delay shutdown you can use `get_guard()`.
+//! Shutdown will not be complete until all guards are dropped.
+//! If you create guard of complete shutdown, it will not affect its state.
+//!
+//! Also you can chain stages. Use `ShutdownStage::new()` to create last stage,
+//! use `chain()` to create middle stage, and `request()` to create initial stage.
+//!
+//! ```
+//! // First stage. Trigger this.
+//! static SHUTDOWN_REQUEST: ShutdownRequest = SHUTDOWN_SERVER.request();
+//!
+//! // After SHUTDOWN_REQUEST, but before SHUTDOWN_DATABASE.
+//! static SHUTDOWN_SERVER: ShutdownStage = SHUTDOWN_DATABASE.chain();
+//!
+//! // Last stage.
+//! static SHUTDOWN_DATABASE: ShutdownStage = ShutdownStage::new();
+//! ```
+//!
+//! Note that stages are chained in reverse order.
+//!
+//! # Futures
+//!
+//! You can use API for futures.
+//! `guard_future()` will wrap your future.
+//! Stage will be guarded until future will not complete.
+//! Note that that will not spawn future. Use your runtime for it.
+//!
+//! If you have `event` feature enabled, you can use `wait_complete()`.
+//! For `event` feature is stronly recommended to also enable `std` or `critical_section`.
+//!
+//! # Features
+//!
+//! - `event` - provides `ShutdownStage::wait_complete())`. It's strongly recommended to also enable `std` or `critical-section`.
+//! - `std` *(default)* - use `std` for `event` implementation.
+//! - `critical-section` - use `critical-section` crate for `event` implementation.
+
 #![no_std]
 
 use core::{
