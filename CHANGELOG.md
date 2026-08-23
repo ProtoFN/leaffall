@@ -10,7 +10,7 @@ Changelogs are useless.
 
 ### Added
 
-- Documentation
+- Documentation.
 
 ### Changed
 
@@ -29,7 +29,7 @@ Changelogs are useless.
 
 ### Fixed
 
-- Scope language in README.md
+- Scope language in README.md.
 
 ## [0.1.1] - 2026-08-06
 
@@ -41,7 +41,7 @@ Changelogs are useless.
 
 ### Added
 
-- leaffall
+- `leaffall`.
 
 [0.3.0]: https://github.com/ProtoFN/leaffall/tree/v0.3.0
 [0.2.0]: https://github.com/ProtoFN/leaffall/tree/v0.2.0
