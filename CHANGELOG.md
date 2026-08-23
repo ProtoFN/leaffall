@@ -6,7 +6,7 @@ Changelogs are useless.
 
 ## [Unreleased]
 
-## [0.3.0]
+## [0.3.0] - 2026-08-09
 
 ### Added
 
@@ -16,7 +16,7 @@ Changelogs are useless.
 
 - Reexport `guard::ShutdownGuard`.
 
-## [0.2.0]
+## [0.2.0] - 2026-08-08
 
 ### Changed
 
