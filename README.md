@@ -18,6 +18,14 @@ Declare `ShutdownRequest` static field:
 static SHUTDOWN: ShutdownRequest = ShutdownRequest::new();
 ```
 
+Add hooks:
+
+```rust
+SHUTDOWN.add_hook(Box::new(|| {
+    println!("hook");
+}));
+```
+
 Check stage for completion:
 
 ```rust

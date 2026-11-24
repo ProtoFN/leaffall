@@ -3,7 +3,7 @@ use event_listener::Event;
 use crate::ShutdownStage;
 
 impl ShutdownStage {
-    /// Wait for stage completion (until `is_complete()` becomes `true`).
+    /// Wait for stage completion.
     ///
     /// # Examples
     ///

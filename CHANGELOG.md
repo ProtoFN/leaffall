@@ -15,6 +15,7 @@ Changelogs are useless.
 
 - Make this crate not always `no_std`.
 - Rename function in `ShutdownStageEvent` from `notify()` to `shutdown()`.
+- Update `README.md`.
 
 ## [0.3.0] - 2026-08-09
 
@@ -39,19 +40,19 @@ Changelogs are useless.
 
 ### Fixed
 
-- Scope language in README.md.
+- Scope language in `README.md`.
 
 ## [0.1.1] - 2026-08-06
 
 ### Added
 
-- Link to crate in README.md.
+- Link to crate in `README.md`.
 
 ## [0.1.0] - 2026-08-06
 
 ### Added
 
-- `leaffall`.
+- Add `leaffall`.
 
 [0.3.0]: https://github.com/ProtoFN/leaffall/tree/v0.3.0
 [0.2.0]: https://github.com/ProtoFN/leaffall/tree/v0.2.0
