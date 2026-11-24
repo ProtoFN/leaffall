@@ -6,6 +6,8 @@ Changelogs are useless.
 
 ## [Unreleased]
 
+## [0.4.1] - 2026-11-24
+
 ### Fixed
 
 - Use `std::mem::take()` instead of `std::mem::replace()`.
@@ -60,6 +62,7 @@ Changelogs are useless.
 
 - Add `leaffall`.
 
+[0.4.1]: https://github.com/ProtoFN/leaffall/tree/v0.4.1
 [0.4.0]: https://github.com/ProtoFN/leaffall/tree/v0.4.0
 [0.3.0]: https://github.com/ProtoFN/leaffall/tree/v0.3.0
 [0.2.0]: https://github.com/ProtoFN/leaffall/tree/v0.2.0

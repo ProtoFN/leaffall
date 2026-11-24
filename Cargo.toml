@@ -1,6 +1,6 @@
 [package]
 name = "leaffall"
-version = "0.4.0"
+version = "0.4.1"
 edition = "2024"
 description = "Lightweight library for staged graceful shutdown."
 repository = "https://github.com/ProtoFN/leaffall"
