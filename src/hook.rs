@@ -43,7 +43,7 @@ impl ShutdownStageHook {
     pub fn shutdown(&self) {
         let mut hooks_guard = self.hooks.lock().unwrap();
 
-        let hooks = std::mem::replace(&mut *hooks_guard, Vec::new());
+        let hooks = std::mem::take(&mut *hooks_guard);
 
         for hook in hooks {
             hook();

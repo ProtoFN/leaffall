@@ -6,6 +6,10 @@ Changelogs are useless.
 
 ## [Unreleased]
 
+### Fixed
+
+- Use `std::mem::take()` instead of `std::mem::replace()`.
+
 ## [0.4.0] - 2026-11-24
 
 ### Added
