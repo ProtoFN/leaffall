@@ -6,11 +6,21 @@ Changelogs are useless.
 
 ## [Unreleased]
 
+### Added
+
+- Add `add_hook()` under `std` feature.
+- Add `add_hook()` to example.
+
+### Changed
+
+- Make this crate not always `no_std`.
+- Rename function in `ShutdownStageEvent` from `notify()` to `shutdown()`.
+
 ## [0.3.0] - 2026-08-09
 
 ### Added
 
-- Documentation.
+- Add documentation.
 
 ### Changed
 
@@ -20,12 +30,12 @@ Changelogs are useless.
 
 ### Changed
 
-- Renamed `async` feature to `event`.
+- Rename `async` feature to `event`.
 - Rewrite to use `event-listener` crate.
-- Now `event` feature works in `no_std`.
+- Make `event` feature works in `no_std`.
 - Move `guard_future()` to work without `event` feature.
-- This crate is always `no_std` now.
-- `wait_complete()` no longer requires static lifetime.
+- Make this crate always `no_std`.
+- Make `wait_complete()` not require static lifetime.
 
 ### Fixed
 

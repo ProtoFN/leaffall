@@ -38,7 +38,7 @@ impl ShutdownStageEvent {
         }
     }
 
-    pub fn notify(&self) {
+    pub fn shutdown(&self) {
         self.event.notify_relaxed(usize::MAX);
     }
 }

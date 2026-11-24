@@ -44,7 +44,7 @@
 //! - `std` *(default)* - use `std` for `event` implementation.
 //! - `critical-section` - use `critical-section` crate for `event` implementation.
 
-#![no_std]
+#![cfg_attr(not(feature = "std"), no_std)]
 
 use core::{
     ops::Deref,
@@ -52,6 +52,9 @@ use core::{
 };
 
 mod guard;
+
+#[cfg(feature = "std")]
+mod hook;
 
 #[cfg(feature = "event")]
 mod event;
@@ -63,6 +66,9 @@ pub struct ShutdownStage {
     complete: AtomicBool,
 
     counter: AtomicU32,
+
+    #[cfg(feature = "std")]
+    hook: hook::ShutdownStageHook,
 
     #[cfg(feature = "event")]
     event: event::ShutdownStageEvent,
@@ -84,6 +90,8 @@ impl ShutdownStage {
         Self {
             complete: AtomicBool::new(false),
             counter: AtomicU32::new(1),
+            #[cfg(feature = "std")]
+            hook: hook::ShutdownStageHook::new(),
             #[cfg(feature = "event")]
             event: event::ShutdownStageEvent::new(),
             next: None,
@@ -150,8 +158,11 @@ impl ShutdownStage {
             return;
         }
 
+        #[cfg(feature = "std")]
+        self.hook.shutdown();
+
         #[cfg(feature = "event")]
-        self.event.notify();
+        self.event.shutdown();
 
         if let Some(stage) = self.next {
             stage.release_counter();
