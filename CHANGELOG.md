@@ -6,6 +6,10 @@ Changelogs are useless.
 
 ## [Unreleased]
 
+### Fixed
+
+- Reorder `pub use`.
+
 ## [0.4.1] - 2026-11-24
 
 ### Fixed
