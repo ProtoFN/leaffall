@@ -6,6 +6,10 @@ Changelogs are useless.
 
 ## [Unreleased]
 
+### Added
+
+- Add docs link to `README.md`.
+
 ### Fixed
 
 - Reorder `pub use`.

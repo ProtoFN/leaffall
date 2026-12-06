@@ -2,7 +2,7 @@
 
 Lightweight library for staged graceful shutdown.
 
-[Crate](https://crates.io/crates/leaffall) | [Changelog](https://github.com/ProtoFN/leaffall/blob/master/CHANGELOG.md) | [License](https://github.com/ProtoFN/leaffall/blob/master/LICENSE.txt)
+[Crate](https://crates.io/crates/leaffall) | [Docs](https://docs.rs/leaffall/latest/leaffall/) | [Changelog](https://github.com/ProtoFN/leaffall/blob/master/CHANGELOG.md) | [License](https://github.com/ProtoFN/leaffall/blob/master/LICENSE.txt)
 
 ### How to use
 
